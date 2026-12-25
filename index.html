@@ -3,32 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interview With Confidence - AI Coach</title>
+<title>Interview With Confidence AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f5f6ff;color:#18213b}
-header{padding:22px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:21px;font-weight:bold;color:#5144b9}
-button{background:#6554e8;color:white;border:0;padding:13px 22px;border-radius:9px;cursor:pointer}
-.hero{text-align:center;padding:55px 15px}
-h1{font-size:42px}
-.hero span{color:#6554e8}
-.panel{max-width:430px;margin:20px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 8px 30px #0000000c}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6ff;color:#18213b}
+header{padding:20px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:bold;color:#5545c5}
+button{background:#6554e8;color:white;border:0;padding:14px 20px;border-radius:9px;cursor:pointer;width:100%;margin-top:12px}
 input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px}
-.panel button{width:100%;margin-top:12px}
-.switch{text-align:center;margin-top:20px;color:#6554e8;cursor:pointer}
+.hero{text-align:center;padding:45px 15px 20px}
+.hero h1{font-size:clamp(32px,6vw,48px)}
+.hero span{color:#6554e8}
+.panel{max-width:430px;margin:20px auto 50px;background:white;padding:28px;border-radius:17px;box-shadow:0 8px 30px #0000000c}
+.panel h2{text-align:center}
+.link{text-align:center;color:#6554e8;cursor:pointer;margin-top:18px;font-size:14px}
 #dashboard{display:none;text-align:center;padding:50px 15px}
-#message{text-align:center;font-size:14px;color:#5144b9;margin-top:12px}
-.features{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;padding:20px}
-.feature{background:white;padding:25px;border-radius:12px}
+#message{text-align:center;color:#5144b9;font-size:14px;line-height:1.6;margin-top:15px}
+.features{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
+.feature{background:white;padding:20px;border-radius:12px}
+.small{font-size:13px;color:#777;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
 
 <header>
-<div class="logo">✦ InterviewWithConfidence</div>
-<button onclick="showLogin()">Login</button>
+<div class="logo">✦ Interview With Confidence</div>
+<button style="width:auto" onclick="showLogin()">Login</button>
 </header>
 
 <section class="hero">
@@ -46,20 +47,42 @@ input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8
 
 <div class="panel" id="authPanel">
 <h2 id="formTitle">Create Your Account</h2>
+
+<div id="nameArea">
 <input id="name" placeholder="Your Name">
+</div>
+
+<div id="emailArea">
 <input id="email" type="email" placeholder="Email Address">
+</div>
+
+<div id="passwordArea">
 <input id="password" type="password" placeholder="Password">
+</div>
+
+<div id="confirmArea" style="display:none">
+<input id="newPassword" type="password" placeholder="Enter New Password">
+</div>
+
 <button id="mainButton" onclick="handleAuth()">Create Account</button>
-<div class="switch" id="switchText" onclick="toggleForm()">Already have an account? Login</div>
+
+<div class="link" id="forgotLink" onclick="forgotPassword()" style="display:none">
+Forgot Password?
+</div>
+
+<div class="link" id="switchText" onclick="toggleForm()">
+Already have an account? Login
+</div>
+
 <div id="message"></div>
 </div>
 
 <section id="dashboard">
-<h1>Welcome!</h1>
-<p>You are logged in successfully.</p>
-<h2>Interview With Confidence</h2>
-<p>Your customer dashboard is ready.</p>
-<button onclick="logout()">Logout</button>
+<h1 id="welcome">Welcome!</h1>
+<p>You are successfully logged in.</p>
+<h2>Your Interview Preparation Dashboard</h2>
+<p>AI Coach access will be activated after purchase verification.</p>
+<button style="max-width:200px" onclick="logout()">Logout</button>
 </section>
 
 <script>
@@ -68,70 +91,132 @@ const SUPABASE_KEY = "sb_publishable_mYq-ZNSKdA46ttoXdwiiUw_dMCvgm8n";
 
 const db = window.supabase.createClient(
 SUPABASE_URL,
-SUPABASE_KEY
+SUPABASE_KEY,
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:true
+}
+}
 );
 
-let isSignup = true;
+let mode="signup";
+let recoveryMode=false;
 
-function toggleForm(){
-isSignup = !isSignup;
-document.getElementById("name").style.display =
-isSignup ? "block" : "none";
-document.getElementById("formTitle").innerText =
-isSignup ? "Create Your Account" : "Welcome Back";
-document.getElementById("mainButton").innerText =
-isSignup ? "Create Account" : "Login";
-document.getElementById("switchText").innerText =
-isSignup ? "Already have an account? Login" :
+const $ = id => document.getElementById(id);
+
+function message(text){
+$("message").innerText=text;
+}
+
+function showMode(next){
+mode=next;
+recoveryMode=next==="recovery";
+
+$("authPanel").style.display="block";
+$("dashboard").style.display="none";
+$("confirmArea").style.display=recoveryMode?"block":"none";
+$("nameArea").style.display=next==="signup"?"block":"none";
+$("passwordArea").style.display=recoveryMode?"none":"block";
+$("forgotLink").style.display=next==="login"?"block":"none";
+$("switchText").style.display=recoveryMode?"none":"block";
+
+$("formTitle").innerText=
+next==="signup"?"Create Your Account":
+next==="login"?"Welcome Back":
+"Set New Password";
+
+$("mainButton").innerText=
+next==="signup"?"Create Account":
+next==="login"?"Login":"Update Password";
+
+$("switchText").innerText=
+next==="signup"?"Already have an account? Login":
 "New here? Create an account";
-document.getElementById("message").innerText="";
+
+message("");
 }
 
 function showLogin(){
-document.getElementById("authPanel").style.display="block";
-document.getElementById("dashboard").style.display="none";
+showMode("login");
+}
+
+function toggleForm(){
+showMode(mode==="signup"?"login":"signup");
 }
 
 async function handleAuth(){
-const name=document.getElementById("name").value.trim();
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const msg=document.getElementById("message");
+const email=$("email").value.trim();
+const password=$("password").value;
+const name=$("name").value.trim();
 
-msg.innerText="Please wait...";
+message("Please wait...");
 
-if(!email || !password || (isSignup && !name)){
-msg.innerText="Please fill all required fields.";
+if(mode==="recovery"){
+const newPassword=$("newPassword").value;
+
+if(newPassword.length<6){
+message("Password must be at least 6 characters.");
+return;
+}
+
+const {error}=await db.auth.updateUser({
+password:newPassword
+});
+
+if(error){
+message(error.message);
+return;
+}
+
+recoveryMode=false;
+message("Password updated successfully! Please login.");
+showMode("login");
+return;
+}
+
+if(!email || !password){
+message("Please enter email and password.");
 return;
 }
 
 if(password.length<6){
-msg.innerText="Password must be at least 6 characters.";
+message("Password must be at least 6 characters.");
 return;
 }
 
 let result;
 
-if(isSignup){
+if(mode==="signup"){
+if(!name){
+message("Please enter your name.");
+return;
+}
+
 result=await db.auth.signUp({
-email:email,
-password:password,
-options:{data:{full_name:name}}
+email,
+password,
+options:{
+data:{full_name:name},
+emailRedirectTo:window.location.origin
+}
 });
+
 }else{
 result=await db.auth.signInWithPassword({
-email:email,
-password:password
+email,
+password
 });
 }
 
 if(result.error){
-msg.innerText=result.error.message;
+message(result.error.message);
 return;
 }
 
-if(isSignup && !result.data.session){
-msg.innerText="Account created! Please verify your email, then login.";
+if(mode==="signup" && !result.data.session){
+message("Account created! Please check your email and confirm your account. Then login.");
 return;
 }
 
@@ -140,28 +225,87 @@ showDashboard(result.data.user);
 }
 }
 
+async function forgotPassword(){
+const email=$("email").value.trim();
+
+if(!email){
+message("Please enter your email address first.");
+return;
+}
+
+message("Sending password recovery email...");
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+"/?mode=recovery"
+});
+
+if(error){
+message(error.message);
+return;
+}
+
+message("Recovery email sent! Open the email and click the reset password link.");
+}
+
 function showDashboard(user){
-document.getElementById("authPanel").style.display="none";
-document.getElementById("dashboard").style.display="block";
-document.getElementById("dashboard").querySelector("h1").innerText=
-"Welcome, "+(user.user_metadata?.full_name || user.email)+"!";
+$("authPanel").style.display="none";
+$("dashboard").style.display="block";
+$("welcome").innerText="Welcome, "+(
+user.user_metadata?.full_name || user.email
+)+"!";
 }
 
 async function logout(){
 await db.auth.signOut();
-showLogin();
-toggleForm();
+showMode("login");
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-if(session){
+if(event==="PASSWORD_RECOVERY"){
+recoveryMode=true;
+showMode("recovery");
+return;
+}
+
+if(event==="SIGNED_IN" && session && !recoveryMode){
 showDashboard(session.user);
-}else{
-document.getElementById("dashboard").style.display="none";
-document.getElementById("authPanel").style.display="block";
 }
 });
 
+async function initialize(){
+const params=new URLSearchParams(window.location.search);
+const hash=window.location.hash;
+
+if(params.get("mode")==="recovery" ||
+hash.includes("type=recovery")){
+showMode("recovery");
+return;
+}
+
+const {data,error}=await db.auth.getSession();
+
+if(error){
+message(error.message);
+return;
+}
+
+if(data.session){
+showDashboard(data.session.user);
+return;
+}
+
+if(hash.includes("access_token") && hash.includes("type=signup")){
+message("Email confirmed! Your account is ready. Please login.");
+showMode("login");
+window.history.replaceState({},document.title,window.location.pathname);
+return;
+}
+
+showMode("signup");
+}
+
+initialize();
 </script>
+
 </body>
 </html>
