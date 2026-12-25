@@ -2,93 +2,166 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Interview With Confidence | AI Coach</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview With Confidence - AI Coach</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f8f9ff;color:#18213b}
-nav{display:flex;justify-content:space-between;align-items:center;padding:22px 8%;background:white}
-.logo{font-size:21px;font-weight:800;color:#29245e}
-nav a{margin-left:22px;text-decoration:none;color:#343b56;font-size:14px}
-.btn{background:#6554e8;color:white;padding:13px 23px;border-radius:10px;text-decoration:none;display:inline-block;border:0;cursor:pointer}
-.hero{text-align:center;padding:90px 20px 70px;background:linear-gradient(135deg,#f0edff,#fff 65%,#e9f1ff)}
-.tag{color:#6554e8;font-weight:bold;font-size:13px;letter-spacing:1px}
-h1{font-size:clamp(38px,6vw,65px);line-height:1.12;margin:24px auto;max-width:850px}
-h1 span{color:#6955e9}
-.hero p{font-size:18px;color:#68718a;max-width:620px;margin:0 auto 30px;line-height:1.7}
-.price{margin-top:22px;color:#6554e8;font-weight:bold}
-.section{padding:75px 8%;text-align:center}
-.section h2{font-size:34px;margin-bottom:15px}
-.sub{color:#7a8297;margin-bottom:40px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin-top:35px}
-.card{background:white;padding:30px 24px;border-radius:18px;text-align:left;border:1px solid #ecebfa;box-shadow:0 8px 30px #24205c08}
-.card .icon{font-size:30px}
-.card h3{margin:18px 0 10px}
-.card p{color:#747c91;line-height:1.6;font-size:14px}
-.offer{background:#171b38;color:white;border-radius:22px;padding:55px 20px;text-align:center;margin:20px 8% 75px}
-.offer h2{font-size:34px;margin-bottom:15px}
-.offer p{color:#c3c7df;margin-bottom:25px}
-footer{text-align:center;padding:30px;color:#81879b;font-size:13px}
-@media(max-width:600px){nav{padding:18px 5%}nav a{margin-left:10px;font-size:12px}.section{padding:55px 5%}.offer{margin:10px 5% 50px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f6ff;color:#18213b}
+header{padding:22px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:bold;color:#5144b9}
+button{background:#6554e8;color:white;border:0;padding:13px 22px;border-radius:9px;cursor:pointer}
+.hero{text-align:center;padding:55px 15px}
+h1{font-size:42px}
+.hero span{color:#6554e8}
+.panel{max-width:430px;margin:20px auto;background:white;padding:30px;border-radius:18px;box-shadow:0 8px 30px #0000000c}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px}
+.panel button{width:100%;margin-top:12px}
+.switch{text-align:center;margin-top:20px;color:#6554e8;cursor:pointer}
+#dashboard{display:none;text-align:center;padding:50px 15px}
+#message{text-align:center;font-size:14px;color:#5144b9;margin-top:12px}
+.features{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;padding:20px}
+.feature{background:white;padding:25px;border-radius:12px}
 </style>
 </head>
 <body>
 
-<nav>
+<header>
 <div class="logo">✦ InterviewWithConfidence</div>
-<div>
-<a href="#features">Features</a>
-<a href="#pricing">Pricing</a>
-<a href="#pricing" class="btn">Get Started</a>
-</div>
-</nav>
+<button onclick="showLogin()">Login</button>
+</header>
 
 <section class="hero">
-<div class="tag">YOUR PERSONAL AI INTERVIEW COACH</div>
 <h1>Turn Interview Fear Into <span>Confidence.</span></h1>
-<p>Practice smarter, improve your answers and prepare for your dream job with your personal AI interview coach.</p>
-<a href="#pricing" class="btn">Start Your Preparation →</a>
-<div class="price">Special Launch Offer · ₹99</div>
+<p>Your Personal AI Interview Coach</p>
+<h2>Launch Offer ₹99</h2>
 </section>
 
-<section class="section" id="features">
-<h2>Everything You Need to Succeed</h2>
-<p class="sub">One complete interview preparation bundle.</p>
-<div class="cards">
-<div class="card">
-<div class="icon">🤖</div>
-<h3>Personal AI Coach</h3>
-<p>Practice interview questions and receive personalized feedback to improve your answers.</p>
+<div class="features">
+<div class="feature">🤖 AI Interview Coach</div>
+<div class="feature">📚 Preparation PDFs</div>
+<div class="feature">🎯 Mock Interviews</div>
+<div class="feature">📄 ATS Resume Builder</div>
 </div>
-<div class="card">
-<div class="icon">📚</div>
-<h3>Preparation PDFs</h3>
-<p>Learn important interview concepts and prepare with structured study materials.</p>
+
+<div class="panel" id="authPanel">
+<h2 id="formTitle">Create Your Account</h2>
+<input id="name" placeholder="Your Name">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button id="mainButton" onclick="handleAuth()">Create Account</button>
+<div class="switch" id="switchText" onclick="toggleForm()">Already have an account? Login</div>
+<div id="message"></div>
 </div>
-<div class="card">
-<div class="icon">🎯</div>
-<h3>Mock Interviews</h3>
-<p>Build confidence with practice questions, sample answers and explanations.</p>
-</div>
-<div class="card">
-<div class="icon">📄</div>
-<h3>ATS Resume Builder</h3>
-<p>Prepare a professional resume designed for job applications.</p>
-</div>
-</div>
+
+<section id="dashboard">
+<h1>Welcome!</h1>
+<p>You are logged in successfully.</p>
+<h2>Interview With Confidence</h2>
+<p>Your customer dashboard is ready.</p>
+<button onclick="logout()">Logout</button>
 </section>
 
-<section class="offer" id="pricing">
-<h2>Ready to Face Your Next Interview?</h2>
-<p>Start preparing today with your personal AI interview coach.</p>
-<h2>₹99 <span style="font-size:17px;color:#bfc3da;text-decoration:line-through">₹499</span></h2>
-<p>Introductory launch offer</p>
-<a href="mailto:YOUR_EMAIL@example.com?subject=Interview%20With%20Confidence" class="btn">Get Started Now →</a>
-</section>
+<script>
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
 
-<footer>
-© 2026 Interview With Confidence. All rights reserved.
-</footer>
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
+let isSignup = true;
+
+function toggleForm(){
+isSignup = !isSignup;
+document.getElementById("name").style.display =
+isSignup ? "block" : "none";
+document.getElementById("formTitle").innerText =
+isSignup ? "Create Your Account" : "Welcome Back";
+document.getElementById("mainButton").innerText =
+isSignup ? "Create Account" : "Login";
+document.getElementById("switchText").innerText =
+isSignup ? "Already have an account? Login" :
+"New here? Create an account";
+document.getElementById("message").innerText="";
+}
+
+function showLogin(){
+document.getElementById("authPanel").style.display="block";
+document.getElementById("dashboard").style.display="none";
+}
+
+async function handleAuth(){
+const name=document.getElementById("name").value.trim();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("message");
+
+msg.innerText="Please wait...";
+
+if(!email || !password || (isSignup && !name)){
+msg.innerText="Please fill all required fields.";
+return;
+}
+
+if(password.length<6){
+msg.innerText="Password must be at least 6 characters.";
+return;
+}
+
+let result;
+
+if(isSignup){
+result=await db.auth.signUp({
+email:email,
+password:password,
+options:{data:{full_name:name}}
+});
+}else{
+result=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+}
+
+if(result.error){
+msg.innerText=result.error.message;
+return;
+}
+
+if(isSignup && !result.data.session){
+msg.innerText="Account created! Please verify your email, then login.";
+return;
+}
+
+if(result.data.session){
+showDashboard(result.data.user);
+}
+}
+
+function showDashboard(user){
+document.getElementById("authPanel").style.display="none";
+document.getElementById("dashboard").style.display="block";
+document.getElementById("dashboard").querySelector("h1").innerText=
+"Welcome, "+(user.user_metadata?.full_name || user.email)+"!";
+}
+
+async function logout(){
+await db.auth.signOut();
+showLogin();
+toggleForm();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+if(session){
+showDashboard(session.user);
+}else{
+document.getElementById("dashboard").style.display="none";
+document.getElementById("authPanel").style.display="block";
+}
+});
+
+</script>
 </body>
 </html>
