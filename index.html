@@ -11,7 +11,10 @@ body{margin:0;font-family:Arial,sans-serif;background:#f5f6ff;color:#18213b}
 header{padding:20px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
 .logo{font-size:20px;font-weight:bold;color:#5545c5}
 button{background:#6554e8;color:white;border:0;padding:14px 20px;border-radius:9px;cursor:pointer;width:100%;margin-top:12px}
+button:disabled{opacity:.6}
 input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px}
+.show{font-size:13px;color:#555;display:block}
+.show input{width:auto;margin:6px 6px 6px 0}
 .hero{text-align:center;padding:45px 15px 20px}
 .hero h1{font-size:clamp(32px,6vw,48px)}
 .hero span{color:#6554e8}
@@ -22,14 +25,13 @@ input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8
 #message{text-align:center;color:#5144b9;font-size:14px;line-height:1.6;margin-top:15px}
 .features{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
 .feature{background:white;padding:20px;border-radius:12px}
-.small{font-size:13px;color:#777;text-align:center;line-height:1.5}
 </style>
 </head>
 <body>
 
 <header>
 <div class="logo">✦ Interview With Confidence</div>
-<button style="width:auto" onclick="showLogin()">Login</button>
+<button style="width:auto" onclick="showMode('login')">Login</button>
 </header>
 
 <section class="hero">
@@ -48,32 +50,17 @@ input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8
 <div class="panel" id="authPanel">
 <h2 id="formTitle">Create Your Account</h2>
 
-<div id="nameArea">
-<input id="name" placeholder="Your Name">
-</div>
+<div id="nameArea"><input id="name" placeholder="Your Name"></div>
+<div id="emailArea"><input id="email" type="email" placeholder="Email Address" autocapitalize="none"></div>
+<div id="passwordArea"><input id="password" type="password" placeholder="Password"></div>
+<div id="confirmArea" style="display:none"><input id="newPassword" type="password" placeholder="Enter New Password"></div>
 
-<div id="emailArea">
-<input id="email" type="email" placeholder="Email Address">
-</div>
-
-<div id="passwordArea">
-<input id="password" type="password" placeholder="Password">
-</div>
-
-<div id="confirmArea" style="display:none">
-<input id="newPassword" type="password" placeholder="Enter New Password">
-</div>
+<label class="show"><input type="checkbox" onchange="togglePassword(this.checked)">Show password</label>
 
 <button id="mainButton" onclick="handleAuth()">Create Account</button>
 
-<div class="link" id="forgotLink" onclick="forgotPassword()" style="display:none">
-Forgot Password?
-</div>
-
-<div class="link" id="switchText" onclick="toggleForm()">
-Already have an account? Login
-</div>
-
+<div class="link" id="forgotLink" onclick="forgotPassword()" style="display:none">Forgot Password?</div>
+<div class="link" id="switchText" onclick="toggleForm()">Already have an account? Login</div>
 <div id="message"></div>
 </div>
 
@@ -89,219 +76,174 @@ Already have an account? Login
 const SUPABASE_URL = "https://mmecziqwhvyimokmaiyl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mYq-ZNSKdA46ttoXdwiiUw_dMCvgm8n";
 
-const db = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY,
-{
-auth:{
-persistSession:true,
-autoRefreshToken:true,
-detectSessionInUrl:true
-}
-}
-);
+// Read the link details before Supabase clears them from the address bar
+const startSearch = window.location.search;
+const startHash = window.location.hash;
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}
+});
 
 let mode="signup";
-let recoveryMode=false;
-
 const $ = id => document.getElementById(id);
 
-function message(text){
-$("message").innerText=text;
+function message(text){ $("message").innerText=text; }
+
+function togglePassword(show){
+  $("password").type = $("newPassword").type = show ? "text" : "password";
 }
 
 function showMode(next){
-mode=next;
-recoveryMode=next==="recovery";
+  mode=next;
+  const recovery = next==="recovery";
 
-$("authPanel").style.display="block";
-$("dashboard").style.display="none";
-$("confirmArea").style.display=recoveryMode?"block":"none";
-$("nameArea").style.display=next==="signup"?"block":"none";
-$("passwordArea").style.display=recoveryMode?"none":"block";
-$("forgotLink").style.display=next==="login"?"block":"none";
-$("switchText").style.display=recoveryMode?"none":"block";
+  $("authPanel").style.display="block";
+  $("dashboard").style.display="none";
+  $("confirmArea").style.display=recovery?"block":"none";
+  $("nameArea").style.display=next==="signup"?"block":"none";
+  $("emailArea").style.display=recovery?"none":"block";
+  $("passwordArea").style.display=recovery?"none":"block";
+  $("forgotLink").style.display=next==="login"?"block":"none";
+  $("switchText").style.display=recovery?"none":"block";
 
-$("formTitle").innerText=
-next==="signup"?"Create Your Account":
-next==="login"?"Welcome Back":
-"Set New Password";
+  $("formTitle").innerText=
+    next==="signup"?"Create Your Account":
+    next==="login"?"Welcome Back":"Set New Password";
 
-$("mainButton").innerText=
-next==="signup"?"Create Account":
-next==="login"?"Login":"Update Password";
+  $("mainButton").innerText=
+    next==="signup"?"Create Account":
+    next==="login"?"Login":"Update Password";
 
-$("switchText").innerText=
-next==="signup"?"Already have an account? Login":
-"New here? Create an account";
+  $("switchText").innerText=
+    next==="signup"?"Already have an account? Login":"New here? Create an account";
 
-message("");
+  message("");
 }
 
-function showLogin(){
-showMode("login");
-}
-
-function toggleForm(){
-showMode(mode==="signup"?"login":"signup");
-}
+function toggleForm(){ showMode(mode==="signup"?"login":"signup"); }
 
 async function handleAuth(){
-const email=$("email").value.trim();
-const password=$("password").value;
-const name=$("name").value.trim();
-
-message("Please wait...");
-
-if(mode==="recovery"){
-const newPassword=$("newPassword").value;
-
-if(newPassword.length<6){
-message("Password must be at least 6 characters.");
-return;
+  $("mainButton").disabled=true;
+  try{
+    await runAuth();
+  }catch(e){
+    message("Error: "+e.message);
+  }finally{
+    $("mainButton").disabled=false;
+  }
 }
 
-const {error}=await db.auth.updateUser({
-password:newPassword
-});
+async function runAuth(){
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+  const name=$("name").value.trim();
 
-if(error){
-message(error.message);
-return;
-}
+  message("Please wait...");
 
-recoveryMode=false;
-message("Password updated successfully! Please login.");
-showMode("login");
-return;
-}
+  if(mode==="recovery"){
+    const newPassword=$("newPassword").value;
+    if(newPassword.length<6){
+      message("Password must be at least 6 characters.");
+      return;
+    }
+    const {error}=await db.auth.updateUser({password:newPassword});
+    if(error){ message(error.message); return; }
 
-if(!email || !password){
-message("Please enter email and password.");
-return;
-}
+    await db.auth.signOut();
+    window.history.replaceState({},document.title,window.location.pathname);
+    showMode("login");
+    message("Password updated successfully! Please login.");
+    return;
+  }
 
-if(password.length<6){
-message("Password must be at least 6 characters.");
-return;
-}
+  if(!email || !password){ message("Please enter email and password."); return; }
+  if(password.length<6){ message("Password must be at least 6 characters."); return; }
 
-let result;
+  if(mode==="signup"){
+    if(!name){ message("Please enter your name."); return; }
 
-if(mode==="signup"){
-if(!name){
-message("Please enter your name.");
-return;
-}
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{full_name:name},
+        emailRedirectTo:window.location.origin+window.location.pathname
+      }
+    });
+    if(error){ message(error.message); return; }
 
-result=await db.auth.signUp({
-email,
-password,
-options:{
-data:{full_name:name},
-emailRedirectTo:window.location.origin
-}
-});
+    // Email already registered: Supabase gives no error and keeps the old password
+    if(data.user?.identities?.length===0){
+      showMode("login");
+      message("This email is already registered. Login, or click 'Forgot Password?' to set a new password.");
+      return;
+    }
+    if(!data.session){
+      showMode("login");
+      message("Account created! Check your email, click the confirm link, then login.");
+      return;
+    }
+    showDashboard(data.user);
+    return;
+  }
 
-}else{
-result=await db.auth.signInWithPassword({
-email,
-password
-});
-}
-
-if(result.error){
-message(result.error.message);
-return;
-}
-
-if(mode==="signup" && !result.data.session){
-message("Account created! Please check your email and confirm your account. Then login.");
-return;
-}
-
-if(result.data.session){
-showDashboard(result.data.user);
-}
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){
+    if(error.message==="Email not confirmed"){
+      message("Please click the confirm link sent to your email, then login.");
+    }else if(error.message==="Invalid login credentials"){
+      message("Email or password does not match. Click 'Forgot Password?' to set a new password.");
+    }else{
+      message(error.message);
+    }
+    return;
+  }
+  showDashboard(data.user);
 }
 
 async function forgotPassword(){
-const email=$("email").value.trim();
+  const email=$("email").value.trim().toLowerCase();
+  if(!email){ message("Please enter your email address first."); return; }
 
-if(!email){
-message("Please enter your email address first.");
-return;
-}
-
-message("Sending password recovery email...");
-
-const {error}=await db.auth.resetPasswordForEmail(email,{
-redirectTo:window.location.origin+"/?mode=recovery"
-});
-
-if(error){
-message(error.message);
-return;
-}
-
-message("Recovery email sent! Open the email and click the reset password link.");
+  message("Sending password recovery email...");
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname+"?mode=recovery"
+  });
+  message(error ? error.message : "Recovery email sent! Open it and click the reset password link.");
 }
 
 function showDashboard(user){
-$("authPanel").style.display="none";
-$("dashboard").style.display="block";
-$("welcome").innerText="Welcome, "+(
-user.user_metadata?.full_name || user.email
-)+"!";
+  $("authPanel").style.display="none";
+  $("dashboard").style.display="block";
+  $("welcome").innerText="Welcome, "+(user.user_metadata?.full_name || user.email)+"!";
 }
 
 async function logout(){
-await db.auth.signOut();
-showMode("login");
+  await db.auth.signOut();
+  showMode("login");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
-if(event==="PASSWORD_RECOVERY"){
-recoveryMode=true;
-showMode("recovery");
-return;
-}
-
-if(event==="SIGNED_IN" && session && !recoveryMode){
-showDashboard(session.user);
-}
+db.auth.onAuthStateChange(event=>{
+  if(event==="PASSWORD_RECOVERY") showMode("recovery");
 });
 
 async function initialize(){
-const params=new URLSearchParams(window.location.search);
-const hash=window.location.hash;
+  if(startHash.includes("error=")){
+    showMode("login");
+    message("This email link is invalid or expired. Please request a new one.");
+    return;
+  }
 
-if(params.get("mode")==="recovery" ||
-hash.includes("type=recovery")){
-showMode("recovery");
-return;
-}
+  if(startSearch.includes("mode=recovery") || startHash.includes("type=recovery")){
+    showMode("recovery");
+    return;
+  }
 
-const {data,error}=await db.auth.getSession();
+  const {data,error}=await db.auth.getSession();
+  if(error){ showMode("login"); message(error.message); return; }
+  if(data.session){ showDashboard(data.session.user); return; }
 
-if(error){
-message(error.message);
-return;
-}
-
-if(data.session){
-showDashboard(data.session.user);
-return;
-}
-
-if(hash.includes("access_token") && hash.includes("type=signup")){
-message("Email confirmed! Your account is ready. Please login.");
-showMode("login");
-window.history.replaceState({},document.title,window.location.pathname);
-return;
-}
-
-showMode("signup");
+  showMode("signup");
 }
 
 initialize();
