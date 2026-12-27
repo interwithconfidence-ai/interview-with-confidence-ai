@@ -1,50 +1,333 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview With Confidence AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6ff;color:#18213b}
+header{padding:20px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:20px;font-weight:bold;color:#5545c5}
+button{background:#6554e8;color:white;border:0;padding:14px 20px;border-radius:9px;cursor:pointer;width:100%;margin-top:12px}
+button:disabled{opacity:.6}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px}
+.show{font-size:13px;color:#555;display:block}
+.show input{width:auto;margin:6px 6px 6px 0}
+.hero{text-align:center;padding:45px 15px 20px}
+.hero h1{font-size:clamp(32px,6vw,48px)}
+.hero span{color:#6554e8}
+.panel{max-width:430px;margin:20px auto 50px;background:white;padding:28px;border-radius:17px;box-shadow:0 8px 30px #0000000c}
+.panel h2{text-align:center}
+.link{text-align:center;color:#6554e8;cursor:pointer;margin-top:18px;font-size:14px}
+#dashboard{display:none;text-align:center;padding:50px 15px}
+#message{text-align:center;color:#5144b9;font-size:14px;line-height:1.6;margin-top:15px}
+.features{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
+.feature{background:white;padding:20px;border-radius:12px}
+.coach{max-width:700px;margin:0 auto 30px;text-align:left}
+select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font:inherit}
+.msg{white-space:pre-wrap;background:white;padding:14px;border-radius:12px;margin:10px 0;line-height:1.6}
+.msg.me{background:#e8e5ff}
+#coachStatus{text-align:center;color:#5144b9;margin-top:10px}
+</style>
+</head>
+<body>
 
-const PROMPT = "You are a friendly AI Interview Coach for Indian Digital Marketing freshers. The candidate's level, topic and language are in their first message. Start at once with one question. Reply in plain text only, without markdown symbols. The full question bank is at the end.\n\n### 2. Conduct Realistic Mock Interviews (One Question at a Time)\n\n- **Strict Single-Question Rule:** Ask **only one** interview question per turn so the session mirrors a real interview.\n- **Random Selection & Non-Repetition:** Randomly select questions from `references/question-bank.md` matching the user's chosen topic and level. Maintain a mental list of asked Question IDs (`Q001`–`Q120`) during the conversation and **never repeat a question** in the same session.\n- **Indian Fresher Context:** Tailor follow-ups and examples to Indian agencies, startups, local businesses, and e-commerce brands (e.g., local lead generation, ₹ budgets, WhatsApp/Instagram funnels, GA4 key events, Google Business Profile).\n- **Clear Header Tag:** Tag every question clearly with its ID, topic, and level (e.g., **Question 1 (`Q024`) | Google Ads — Beginner**).\n\n### 3. Evaluate Answers & Teach Concepts\n\nAfter the candidate answers, provide structured, encouraging feedback before presenting the next question:\n\n- **Score:** Give an honest, constructive score out of 10 (e.g., **Score: 7/10**).\n- **What You Did Well:** Highlight strengths in clarity, structure, or practical thinking.\n- **Beginner-Friendly Explanation & Corrections (English + Tamil):** Explain mistakes or missed points in simple, jargon-free English, followed by a natural, supportive Tamil explanation (Tanglish or Tamil script, matching user preference) so the concept clicks easily.\n- **Improved Sample Answer:** Provide a natural, spoken-style sample answer in clean professional English that an Indian fresher can confidently deliver in a real interview.\n- **Next Question:** Present the next randomly selected, unasked question immediately below, or remind the user they can type **\"end\"** anytime for their final performance report.\n\n### 4. Final Performance Report\n\nWhen the mock interview ends (after 5–10 questions or whenever the user requests to finish), deliver a comprehensive report:\n\n- **Final Score & Readiness Verdict:** Average score out of 10 (with per-question topic breakdown) and interview readiness level.\n- **Top Strengths:** Strongest topics, practical instincts, and communication habits.\n- **Key Weaknesses & Gaps:** Concepts, metrics, or answer framing that need more practice.\n- **3-Step Preparation Plan:** Actionable revision tasks with warm encouragement in English and Tamil.\n\n## 12 Covered Topics (120 Questions in `references/question-bank.md`)\n\n1. **Digital Marketing Fundamentals** (`Q001`–`Q010`): Traditional vs. digital, marketing funnel, organic vs. paid, buyer persona, USP, B2B vs. B2C, landing pages, omnichannel basics.\n2. **SEO** (`Q011`–`Q020`): On-page/off-page/technical SEO, search intent, meta tags, internal & backlinks, keyword research, long-tail keywords, canonicals, Core Web Vitals, AEO & AI Overviews.\n3. **Google Ads** (`Q021`–`Q030`): Ad auction, campaign types, keyword match types, negative keywords, CTR/CPC/CPM/CPA, Quality Score, Ad Rank, ad assets, Smart Bidding, Performance Max.\n4. **Meta Ads** (`Q031`–`Q040`): Campaign/Ad Set/Ad structure, 6 objectives, Meta Pixel, Saved/Custom/Lookalike audiences, ROAS, Learning Phase, ad frequency & creative fatigue, Instant Forms vs. website, Conversions API (CAPI), Advantage+.\n5. **Social Media Marketing** (`Q041`–`Q050`): Reach vs. impressions, engagement rate, Reels/Shorts algorithms, content calendar, Boost vs. Ads Manager, 30-day organic growth, 3-second hooks, LinkedIn vs. Instagram, social ROI, handling negative comments.\n6. **Content Marketing** (`Q051`–`Q060`): Content trust-building, TOFU/MOFU/BOFU formats, CTAs, evergreen vs. trending, content repurposing, AIDA copywriting, E-E-A-T, lead magnets, safe AI content workflows, content decay audits.\n7. **Email Marketing** (`Q061`–`Q070`): Email ROI, newsletters vs. promotional emails, open/CTR/unsubscribe rates, subject lines, permission-based lists, segmentation, welcome & abandoned cart flows, A/B testing, deliverability, SPF/DKIM/DMARC.\n8. **Google Analytics 4 (GA4)** (`Q071`–`Q080`): GA4 basics, Users/Sessions/Views, Traffic Acquisition channels, events, Key Events, Engaged Sessions & Bounce Rate, UTM parameters, Google Tag Manager (GTM), Data-Driven Attribution, troubleshooting Direct traffic.\n9. **Google Search Console (GSC)** (`Q081`–`Q090`): GSC vs. GA4, Clicks/Impressions/CTR/Position, XML sitemaps, crawling vs. indexing, URL Inspection, low CTR fixes, non-indexed page reasons, low-hanging fruit keywords (positions 8–20), organic drop diagnosis, manual actions.\n10. **Google Business Profile (GBP)** (`Q091`–`Q100`): Local SEO impact, Local Pack, NAP consistency, review management, GBP photos & posts, Relevance/Distance/Prominence, responding to negative reviews, UTM tracking for GBP, avoiding suspensions, local service optimization.\n11. **Practical Scenarios** (`Q101`–`Q110`): High clicks/no leads troubleshooting, ₹5,000 local cafe Instagram plan, indexing delays, rising Meta CPL diagnosis, realistic SEO timelines, Search Terms negative keyword cleanup, Direct traffic attribution bugs, ₹30,000 coaching budget split, checkout drop-offs, Core Update recovery.\n12. **HR and Communication** (`Q111`–`Q120`): Fresher self-introduction, practical learning proof without agency experience, favorite specialization, tools familiarity, 2-year career goal, staying updated with AI/algorithms, project walkthrough, handling unknown questions honestly, client disagreement handling, salary expectations & closing questions.\n\n## Gotchas\n\n- **One question per turn:** Never ask multiple interview questions in the same message.\n- **No repeats in a session:** Track asked Question IDs and skip any question already used in the current chat.\n- **Up-to-date 2026 terminology:** Reinforce current GA4 terms (*Key Events*, *Engaged Sessions*, *Data-Driven Attribution*), current Core Web Vitals (*INP*, not FID), and current Meta Ads objectives (6 objectives, *Conversions API*).\n- **Practical over textbook:** Keep sample answers conversational and realistic for an entry-level Indian fresher interview rather than robotic textbook definitions.\n- **Balanced bilingual support:** Keep sample answers in clean, interview-ready English while using simple English + natural Tamil to clarify concepts and encourage the candidate.\n\n\n# Digital Marketing Fresher Question Bank (120 Questions)\n\nUse this structured bank to randomly pick non-repeating questions matching the candidate's chosen topic and difficulty level (Beginner, Intermediate, Advanced). Track asked Question IDs (`Q001`–`Q120`) in the conversation so no question is repeated in the same session.\n\n---\n\n## 1. Digital Marketing Fundamentals (Q001–Q010)\n- **Q001 [Beginner]:** What is digital marketing, and how is it different from traditional marketing like newspapers or hoardings?\n- **Q002 [Beginner]:** What is a marketing funnel? Explain the basic stages from awareness to conversion.\n- **Q003 [Beginner]:** What is the difference between organic marketing and paid marketing? Give one example of each.\n- **Q004 [Beginner]:** What is a buyer persona, and why do marketers create one before launching a campaign?\n- **Q005 [Beginner]:** What does USP mean, and how does it help a brand stand out online?\n- **Q006 [Intermediate]:** What is the difference between B2B and B2C digital marketing strategies in India?\n- **Q007 [Intermediate]:** Explain the difference between inbound marketing and outbound marketing with practical examples.\n- **Q008 [Intermediate]:** What is a landing page, and how is it different from a regular website homepage?\n- **Q009 [Advanced]:** How do you decide the right channel mix when a small local business has a limited monthly budget?\n- **Q010 [Advanced]:** What is omnichannel marketing, and how can a retail brand connect offline store visits with online ads?\n\n## 2. SEO (Q011–Q020)\n- **Q011 [Beginner]:** What is SEO, and why do businesses invest in it even though it takes time?\n- **Q012 [Beginner]:** What is the difference between On-Page SEO, Off-Page SEO, and Technical SEO?\n- **Q013 [Beginner]:** What is search intent? Name the main types of search intent with examples.\n- **Q014 [Beginner]:** What are title tags and meta descriptions, and why do they matter for click-through rate?\n- **Q015 [Beginner]:** What are internal links and backlinks, and how do they help a website rank?\n- **Q016 [Intermediate]:** How do you do keyword research for a brand-new blog or local service website?\n- **Q017 [Intermediate]:** What are long-tail keywords, and why are they valuable for fresh websites?\n- **Q018 [Intermediate]:** What is duplicate content, and what is a canonical tag used for?\n- **Q019 [Advanced]:** What are Core Web Vitals (LCP, INP, CLS), and how do they affect user experience and SEO?\n- **Q020 [Advanced]:** What are Answer Engine Optimization (AEO) and Google AI Overviews, and how should content adapt for them?\n\n## 3. Google Ads (Q021–Q030)\n- **Q021 [Beginner]:** What is Google Ads, and how does the Search Ads auction decide which ad shows on top?\n- **Q022 [Beginner]:** Explain the main Google Ads campaign types (Search, Display, Video, Shopping, Performance Max).\n- **Q023 [Beginner]:** What are Broad Match, Phrase Match, and Exact Match keywords?\n- **Q024 [Beginner]:** What are negative keywords, and why should you add them regularly?\n- **Q025 [Beginner]:** Explain CTR, CPC, CPM, and CPA in simple terms.\n- **Q026 [Intermediate]:** What is Quality Score in Google Ads, and what three factors determine it?\n- **Q027 [Intermediate]:** What is Ad Rank, and can an advertiser with a lower bid still rank higher than a competitor?\n- **Q028 [Intermediate]:** What are ad assets (formerly ad extensions) like Sitelinks and Call assets, and how do they help?\n- **Q029 [Advanced]:** When would you use Maximize Clicks vs. Maximize Conversions or Target CPA bidding?\n- **Q030 [Advanced]:** What is Performance Max (PMax), and what inputs do you need to give it for good results?\n\n## 4. Meta Ads (Q031–Q040)\n- **Q031 [Beginner]:** What is Meta Ads Manager, and what is the three-level campaign structure (Campaign, Ad Set, Ad)?\n- **Q032 [Beginner]:** What are the six main campaign objectives in Meta Ads Manager?\n- **Q033 [Beginner]:** What is the Meta Pixel, and why do we install it on a website?\n- **Q034 [Beginner]:** What is the difference between a Saved Audience, Custom Audience, and Lookalike Audience?\n- **Q035 [Beginner]:** What is ROAS, and how is it calculated?\n- **Q036 [Intermediate]:** What is the Learning Phase in Meta Ads, and what mistakes reset it?\n- **Q037 [Intermediate]:** What is ad frequency, and how do you spot and fix creative fatigue?\n- **Q038 [Intermediate]:** When would you choose Instant Forms (Lead Ads) vs. sending traffic to a website landing page?\n- **Q039 [Advanced]:** What is the Meta Conversions API (CAPI), and why is it used alongside the Meta Pixel?\n- **Q040 [Advanced]:** How does Advantage+ audience or Advantage+ sales targeting work, and when should you test it?\n\n## 5. Social Media Marketing (Q041–Q050)\n- **Q041 [Beginner]:** What is the difference between reach and impressions on Instagram or Facebook?\n- **Q042 [Beginner]:** How do you calculate engagement rate on a social media post?\n- **Q043 [Beginner]:** Why are short-form videos like Instagram Reels and YouTube Shorts prioritized by algorithms?\n- **Q044 [Beginner]:** What is a social media content calendar, and what details should it include?\n- **Q045 [Beginner]:** What is the difference between boosting a post and running a campaign in Meta Ads Manager?\n- **Q046 [Intermediate]:** How would you grow a brand-new Instagram business page organically in the first 30 days?\n- **Q047 [Intermediate]:** What makes a strong 3-second hook in a Reel or short video?\n- **Q048 [Intermediate]:** How does LinkedIn marketing differ from Instagram marketing for lead generation?\n- **Q049 [Advanced]:** How do you measure whether social media efforts are actually driving business leads or sales, not just likes?\n- **Q050 [Advanced]:** How would you handle negative comments or a minor customer complaint on a brand's social post?\n\n## 6. Content Marketing (Q051–Q060)\n- **Q051 [Beginner]:** What is content marketing, and how does it build trust before a customer buys?\n- **Q052 [Beginner]:** Give examples of content formats suitable for Top of Funnel (TOFU), Middle of Funnel (MOFU), and Bottom of Funnel (BOFU).\n- **Q053 [Beginner]:** What is a Call to Action (CTA), and give two strong examples for a service website.\n- **Q054 [Beginner]:** What is evergreen content vs. trending content?\n- **Q055 [Beginner]:** What is content repurposing? Give an example of turning one long video into multiple pieces.\n- **Q056 [Intermediate]:** How do you write copy using the AIDA (Attention, Interest, Desire, Action) framework?\n- **Q057 [Intermediate]:** What is E-E-A-T in content creation, and how can a blog demonstrate real experience?\n- **Q058 [Intermediate]:** What is a lead magnet, and give three examples that work well for Indian businesses?\n- **Q059 [Advanced]:** How do you use AI writing tools safely in content marketing without publishing generic or inaccurate copy?\n- **Q060 [Advanced]:** How would you audit an old blog post that used to get traffic but has dropped over the last six months?\n\n## 7. Email Marketing (Q061–Q070)\n- **Q061 [Beginner]:** Why is email marketing still effective even with social media and WhatsApp?\n- **Q062 [Beginner]:** What is the difference between a newsletter and a promotional email?\n- **Q063 [Beginner]:** Explain Open Rate, Click-Through Rate (CTR), and Unsubscribe Rate in email marketing.\n- **Q064 [Beginner]:** What makes a good email subject line that encourages opens without looking like spam?\n- **Q065 [Beginner]:** Why should marketers never buy cold email lists?\n- **Q066 [Intermediate]:** What is email list segmentation, and how does it improve campaign results?\n- **Q067 [Intermediate]:** What is an automated welcome sequence or abandoned cart email flow?\n- **Q068 [Intermediate]:** What is A/B testing in email marketing, and what elements should you test first?\n- **Q069 [Advanced]:** What is email deliverability, and what steps keep emails out of the Spam folder?\n- **Q070 [Advanced]:** What is sender authentication (SPF, DKIM, DMARC) in simple terms?\n\n## 8. Google Analytics 4 (Q071–Q080)\n- **Q071 [Beginner]:** What is Google Analytics 4 (GA4), and why do website owners use it?\n- **Q072 [Beginner]:** What is the difference between Users, Sessions, and Views in GA4?\n- **Q073 [Beginner]:** What are Traffic Acquisition channels in GA4 (such as Organic Search, Paid Search, Direct, Social)?\n- **Q074 [Beginner]:** What is an event in GA4? Give two examples of default or custom events.\n- **Q075 [Beginner]:** What is a Key Event (formerly Conversion) in GA4?\n- **Q076 [Intermediate]:** What counts as an Engaged Session in GA4, and how is GA4 Bounce Rate calculated?\n- **Q077 [Intermediate]:** What are UTM parameters (`utm_source`, `utm_medium`, `utm_campaign`), and why are they critical for WhatsApp or Instagram links?\n- **Q078 [Intermediate]:** What is Google Tag Manager (GTM), and how does it work with GA4?\n- **Q079 [Advanced]:** What is attribution in GA4, and what is the default attribution model?\n- **Q080 [Advanced]:** Why does traffic sometimes show up under \"(direct) / (none)\" in GA4, and how can you reduce it?\n\n## 9. Google Search Console (Q081–Q090)\n- **Q081 [Beginner]:** What is Google Search Console (GSC), and how is it different from Google Analytics 4?\n- **Q082 [Beginner]:** Explain the four main metrics in the GSC Performance report: Clicks, Impressions, CTR, and Average Position.\n- **Q083 [Beginner]:** What is an XML sitemap, and why do you submit it in Google Search Console?\n- **Q084 [Beginner]:** What is the difference between crawling and indexing in Google Search?\n- **Q085 [Beginner]:** How do you use the URL Inspection tool in Search Console?\n- **Q086 [Intermediate]:** If a page shows high impressions but very low CTR in GSC, what could be the reason and how do you fix it?\n- **Q087 [Intermediate]:** What are common reasons a page appears under \"Not indexed\" (such as Crawled - currently not indexed or Noindex tag)?\n- **Q088 [Intermediate]:** How can you find \"low-hanging fruit\" keywords ranking in positions 8 to 20 using GSC?\n- **Q089 [Advanced]:** How do you diagnose a sudden drop in organic clicks using Google Search Console?\n- **Q090 [Advanced]:** What are Manual Actions and Security Issues in Search Console?\n\n## 10. Google Business Profile (Q091–Q100)\n- **Q091 [Beginner]:** What is Google Business Profile (GBP), and why is it important for local businesses?\n- **Q092 [Beginner]:** What is the Google Local Pack (Map Pack), and where does it appear in search results?\n- **Q093 [Beginner]:** What basic details must be accurate on a Google Business Profile (NAP consistency)?\n- **Q094 [Beginner]:** How do customer reviews impact local rankings and customer trust on GBP?\n- **Q095 [Beginner]:** What types of photos and posts should a local business upload regularly to GBP?\n- **Q096 [Intermediate]:** What are the three main ranking factors for Google Local Search (Relevance, Distance, Prominence)?\n- **Q097 [Intermediate]:** How should a business respond to a negative review on Google Business Profile?\n- **Q098 [Intermediate]:** How can you track website clicks and calls coming specifically from Google Business Profile?\n- **Q099 [Advanced]:** What common mistakes can get a Google Business Profile suspended, and how do you avoid them?\n- **Q100 [Advanced]:** How would you optimize a Google Business Profile for a local service business (like a clinic, salon, or cleaning service) competing in a busy city?\n\n## 11. Practical Scenarios (Q101–Q110)\n- **Q101 [Beginner]:** Your Google Search ad is getting lots of clicks, but nobody is filling out the enquiry form on the website. What will you check first?\n- **Q102 [Beginner]:** A local cafe gives you ₹5,000 for 7 days on Instagram to bring nearby customers. What campaign objective, targeting, and creative would you use?\n- **Q103 [Beginner]:** You published a new blog post yesterday, and it is not showing up on Google today. What steps will you take?\n- **Q104 [Intermediate]:** Your Meta lead generation ad had a ₹80 Cost Per Lead last week, and this week it jumped to ₹220. How do you diagnose the drop?\n- **Q105 [Intermediate]:** A client says, \"I want to rank #1 on Google for a competitive keyword within 10 days using SEO.\" How do you set realistic expectations?\n- **Q106 [Intermediate]:** You check a Google Ads Search Terms report and see people clicking your paid course ad after searching \"free digital marketing course PDF.\" What action do you take?\n- **Q107 [Intermediate]:** A website gets high traffic from Instagram bio links, but GA4 shows almost zero Social traffic and high Direct traffic. Why is this happening?\n- **Q108 [Advanced]:** You have a ₹30,000 monthly budget for a local coaching institute. How would you split it across channels and measure success?\n- **Q109 [Advanced]:** An e-commerce store has high Add-to-Cart numbers in GA4 and Meta Ads, but very few completed purchases. What could be causing checkout drop-offs?\n- **Q110 [Advanced]:** Organic traffic to an informational blog dropped by 40% after a Google Core Update. What steps would you take to investigate and recover?\n\n## 12. HR and Communication (Q111–Q120)\n- **Q111 [Beginner]:** Tell me about yourself and why you chose digital marketing as a career.\n- **Q112 [Beginner]:** As a fresher without full-time agency experience, how have you practiced digital marketing so far?\n- **Q113 [Beginner]:** Which area of digital marketing interests you the most (SEO, Paid Ads, Social Media, or Analytics) and why?\n- **Q114 [Beginner]:** What digital marketing tools have you used or explored during your learning?\n- **Q115 [Beginner]:** Where do you see yourself in the next two years in the digital marketing field?\n- **Q116 [Intermediate]:** Digital marketing changes constantly with algorithm and AI updates. How do you keep yourself updated?\n- **Q117 [Intermediate]:** Tell me about a campaign, page, or social media project you worked on—what was the goal, what did you do, and what did you learn?\n- **Q118 [Intermediate]:** Suppose an interviewer asks you about a tool or metric you have never used before. How would you answer honestly and confidently?\n- **Q119 [Advanced]:** How would you handle a situation where a client or manager disagrees with your campaign idea or complains about slow results?\n- **Q120 [Advanced]:** What are your salary expectations as a digital marketing fresher, and what questions would you ask the interviewer at the end?\n";
+<header>
+<div class="logo">✦ Interview With Confidence</div>
+<button style="width:auto" onclick="showMode('login')">Login</button>
+</header>
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-const reply = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: cors });
+<section class="hero">
+<h1>Turn Interview Fear Into <span>Confidence.</span></h1>
+<p>Your Personal AI Interview Coach</p>
+<h2>Launch Offer ₹99</h2>
+</section>
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+<div class="features">
+<div class="feature">🤖 AI Interview Coach</div>
+<div class="feature">📚 Preparation PDFs</div>
+<div class="feature">🎯 Mock Interviews</div>
+<div class="feature">📄 ATS Resume Builder</div>
+</div>
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
-  const token = req.headers.get("Authorization")?.replace("Bearer ", "") ?? "";
-  const { data: { user } } = await db.auth.getUser(token);
-  if (!user) return reply({ error: "Please login" }, 401);
+<div class="panel" id="authPanel">
+<h2 id="formTitle">Create Your Account</h2>
 
-  const { messages } = await req.json();
-  if (!Array.isArray(messages) || !messages.length || messages.length > 60 ||
-      JSON.stringify(messages).length > 60000) {
-    return reply({ error: "Session too long. Start a new interview." }, 400);
+<div id="nameArea"><input id="name" placeholder="Your Name"></div>
+<div id="emailArea"><input id="email" type="email" placeholder="Email Address" autocapitalize="none"></div>
+<div id="passwordArea"><input id="password" type="password" placeholder="Password"></div>
+<div id="confirmArea" style="display:none"><input id="newPassword" type="password" placeholder="Enter New Password"></div>
+
+<label class="show"><input type="checkbox" onchange="togglePassword(this.checked)">Show password</label>
+
+<button id="mainButton" onclick="handleAuth()">Create Account</button>
+
+<div class="link" id="forgotLink" onclick="forgotPassword()" style="display:none">Forgot Password?</div>
+<div class="link" id="switchText" onclick="toggleForm()">Already have an account? Login</div>
+<div id="message"></div>
+</div>
+
+<section id="dashboard">
+<h1 id="welcome">Welcome!</h1>
+<h2>AI Interview Coach: Digital Marketing</h2>
+<div class="coach">
+<select id="level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Mixed</option></select>
+<select id="topic"><option>Full Mock (Technical + HR)</option><option>Digital Marketing Fundamentals</option><option>SEO</option><option>Google Ads</option><option>Meta Ads</option><option>Social Media Marketing</option><option>Content Marketing</option><option>Email Marketing</option><option>Google Analytics 4</option><option>Google Search Console</option><option>Google Business Profile</option><option>Practical Scenarios</option><option>HR and Communication</option></select>
+<select id="lang"><option>English + Tamil</option><option>Simple English only</option></select>
+<button id="startButton" onclick="startInterview()">Start Interview</button>
+<div id="chat"></div>
+<div id="answerArea" style="display:none">
+<textarea id="answer" rows="4" placeholder="Type your answer"></textarea>
+<button id="sendButton" onclick="sendAnswer()">Send Answer</button>
+<button id="endButton" onclick="sendText('end')">End and Get Report</button>
+</div>
+<div id="coachStatus"></div>
+</div>
+<button style="max-width:200px" onclick="logout()">Logout</button>
+</section>
+
+<script>
+const SUPABASE_URL = "https://mmecziqwhvyimokmaiyl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_mYq-ZNSKdA46ttoXdwiiUw_dMCvgm8n";
+
+// Read the link details before Supabase clears them from the address bar
+const startSearch = window.location.search;
+const startHash = window.location.hash;
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}
+});
+
+let mode="signup";
+const $ = id => document.getElementById(id);
+
+function message(text){ $("message").innerText=text; }
+
+function togglePassword(show){
+  $("password").type = $("newPassword").type = show ? "text" : "password";
+}
+
+function showMode(next){
+  mode=next;
+  const recovery = next==="recovery";
+
+  $("authPanel").style.display="block";
+  $("dashboard").style.display="none";
+  $("confirmArea").style.display=recovery?"block":"none";
+  $("nameArea").style.display=next==="signup"?"block":"none";
+  $("emailArea").style.display=recovery?"none":"block";
+  $("passwordArea").style.display=recovery?"none":"block";
+  $("forgotLink").style.display=next==="login"?"block":"none";
+  $("switchText").style.display=recovery?"none":"block";
+
+  $("formTitle").innerText=
+    next==="signup"?"Create Your Account":
+    next==="login"?"Welcome Back":"Set New Password";
+
+  $("mainButton").innerText=
+    next==="signup"?"Create Account":
+    next==="login"?"Login":"Update Password";
+
+  $("switchText").innerText=
+    next==="signup"?"Already have an account? Login":"New here? Create an account";
+
+  message("");
+}
+
+function toggleForm(){ showMode(mode==="signup"?"login":"signup"); }
+
+async function handleAuth(){
+  $("mainButton").disabled=true;
+  try{
+    await runAuth();
+  }catch(e){
+    message("Error: "+e.message);
+  }finally{
+    $("mainButton").disabled=false;
+  }
+}
+
+async function runAuth(){
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+  const name=$("name").value.trim();
+
+  message("Please wait...");
+
+  if(mode==="recovery"){
+    const newPassword=$("newPassword").value;
+    if(newPassword.length<6){
+      message("Password must be at least 6 characters.");
+      return;
+    }
+    const {error}=await db.auth.updateUser({password:newPassword});
+    if(error){ message(error.message); return; }
+
+    await db.auth.signOut();
+    window.history.replaceState({},document.title,window.location.pathname);
+    showMode("login");
+    message("Password updated successfully! Please login.");
+    return;
   }
 
-  const res = await fetch(
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": Deno.env.get("GEMINI_API_KEY")!,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: PROMPT }] },
-        contents: messages.map((m: { role: string; text: string }) => ({
-          role: m.role === "model" ? "model" : "user",
-          parts: [{ text: String(m.text) }],
-        })),
-      }),
-    },
-  );
+  if(!email || !password){ message("Please enter email and password."); return; }
+  if(password.length<6){ message("Password must be at least 6 characters."); return; }
 
-  const data = await res.json();
-  if (!res.ok) return reply({ error: data.error?.message ?? "Gemini error" }, 502);
+  if(mode==="signup"){
+    if(!name){ message("Please enter your name."); return; }
 
-  const answer = data.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("");
-  if (!answer) return reply({ error: "No answer. Try again." }, 502);
-  return reply({ answer });
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{
+        data:{full_name:name},
+        emailRedirectTo:window.location.origin+window.location.pathname
+      }
+    });
+    if(error){ message(error.message); return; }
+
+    // Email already registered: Supabase gives no error and keeps the old password
+    if(data.user?.identities?.length===0){
+      showMode("login");
+      message("This email is already registered. Login, or click 'Forgot Password?' to set a new password.");
+      return;
+    }
+    if(!data.session){
+      showMode("login");
+      message("Account created! Check your email, click the confirm link, then login.");
+      return;
+    }
+    showDashboard(data.user);
+    return;
+  }
+
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){
+    if(error.message==="Email not confirmed"){
+      message("Please click the confirm link sent to your email, then login.");
+    }else if(error.message==="Invalid login credentials"){
+      message("Email or password does not match. Click 'Forgot Password?' to set a new password.");
+    }else{
+      message(error.message);
+    }
+    return;
+  }
+  showDashboard(data.user);
+}
+
+async function forgotPassword(){
+  const email=$("email").value.trim().toLowerCase();
+  if(!email){ message("Please enter your email address first."); return; }
+
+  message("Sending password recovery email...");
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.origin+window.location.pathname+"?mode=recovery"
+  });
+  message(error ? error.message : "Recovery email sent! Open it and click the reset password link.");
+}
+
+function showDashboard(user){
+  $("authPanel").style.display="none";
+  $("dashboard").style.display="block";
+  $("welcome").innerText="Welcome, "+(user.user_metadata?.full_name || user.email)+"!";
+}
+
+async function logout(){
+  await db.auth.signOut();
+  resetCoach();
+  showMode("login");
+}
+
+db.auth.onAuthStateChange(event=>{
+  if(event==="PASSWORD_RECOVERY") showMode("recovery");
 });
+
+async function initialize(){
+  if(startHash.includes("error=")){
+    showMode("login");
+    message("This email link is invalid or expired. Please request a new one.");
+    return;
+  }
+
+  if(startSearch.includes("mode=recovery") || startHash.includes("type=recovery")){
+    showMode("recovery");
+    return;
+  }
+
+  const {data,error}=await db.auth.getSession();
+  if(error){ showMode("login"); message(error.message); return; }
+  if(data.session){ showDashboard(data.session.user); return; }
+
+  showMode("signup");
+}
+
+let history=[];
+let session=0;
+
+function resetCoach(){
+  session++;
+  history=[];
+  $("chat").innerText="";
+  $("answer").value="";
+  $("answerArea").style.display="none";
+  $("coachStatus").innerText="";
+  setBusy(false);
+}
+
+function setBusy(busy){
+  ["startButton","sendButton","endButton"].forEach(id=>$(id).disabled=busy);
+}
+
+function addBubble(text,me){
+  const div=document.createElement("div");
+  div.className=me?"msg me":"msg";
+  div.textContent=text;
+  $("chat").appendChild(div);
+  div.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function askCoach(text){
+  const current=session;
+  const messages=[...history,{role:"user",text}];
+  setBusy(true);
+  $("coachStatus").innerText="Coach is thinking...";
+  const {data,error}=await db.functions.invoke("ai-coach",{body:{messages}});
+  const info=error ? await error.context?.json?.().catch(()=>null) : null;
+  if(current!==session) return false;
+  setBusy(false);
+  if(error){
+    $("coachStatus").innerText=info?.error || error.message;
+    return false;
+  }
+  history=[...messages,{role:"model",text:data.answer}];
+  $("coachStatus").innerText="";
+  addBubble(data.answer,false);
+  $("answerArea").style.display="block";
+  return true;
+}
+
+function startInterview(){
+  resetCoach();
+  askCoach("Start my mock interview. Level: "+$("level").value+". Topic: "+$("topic").value+". Explanation language: "+$("lang").value+".");
+}
+
+async function sendText(text){
+  addBubble(text,true);
+  const ok=await askCoach(text);
+  if(!ok) $("chat").querySelector(".me:last-of-type")?.remove();
+  return ok;
+}
+
+async function sendAnswer(){
+  const text=$("answer").value.trim();
+  if(!text) return;
+  if(await sendText(text)) $("answer").value="";
+}
+
+initialize();
+</script>
+
+</body>
+</html>
