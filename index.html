@@ -14,7 +14,7 @@ button{background:#6554e8;color:white;border:0;padding:14px 20px;border-radius:9
 button:disabled{opacity:.6}
 input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8px}
 .show{font-size:13px;color:#555;display:block}
-.show input{width:auto;margin:6px 6px 6px 0}
+.coach .show input,.show input{width:auto;margin:6px 6px 6px 0}
 .hero{text-align:center;padding:45px 15px 20px}
 .hero h1{font-size:clamp(32px,6vw,48px)}
 .hero span{color:#6554e8}
@@ -41,7 +41,7 @@ select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;borde
 <section class="hero">
 <h1>Turn Interview Fear Into <span>Confidence.</span></h1>
 <p>Your Personal AI Interview Coach</p>
-<h2>Launch Offer ₹99</h2>
+<h2>Launch Offer ₹199</h2>
 </section>
 
 <div class="features">
@@ -79,9 +79,11 @@ select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;borde
 <div id="chat"></div>
 <div id="answerArea" style="display:none">
 <textarea id="answer" rows="4" placeholder="Type your answer"></textarea>
+<button id="micButton" onclick="toggleMic()">🎤 Speak Answer</button>
 <button id="sendButton" onclick="sendAnswer()">Send Answer</button>
 <button id="endButton" onclick="sendText('end')">End and Get Report</button>
 </div>
+<label class="show"><input type="checkbox" id="voiceOn" checked onchange="if(!this.checked) stopSpeaking()"> 🔊 Read coach replies aloud</label>
 <div id="coachStatus"></div>
 </div>
 <button style="max-width:200px" onclick="logout()">Logout</button>
@@ -264,9 +266,56 @@ async function initialize(){
 
 let history=[];
 let session=0;
+let mic=null;
+const Recognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function stopSpeaking(){ window.speechSynthesis?.cancel(); }
+
+function speak(text){
+  if(!window.speechSynthesis || !$("voiceOn").checked) return;
+  stopSpeaking();
+  // Short pieces, because Chrome can cut off long speech
+  (text.match(/[^.!?\n]+[.!?]*/g) || []).forEach(part=>{
+    const u=new SpeechSynthesisUtterance(part);
+    u.lang=/[\u0B80-\u0BFF]/.test(part) ? "ta-IN" : "en-IN";
+    window.speechSynthesis.speak(u);
+  });
+}
+
+function stopMic(){
+  if(!mic) return;
+  mic.onresult=null;
+  mic.stop();
+}
+
+function toggleMic(){
+  if(mic){ mic.stop(); return; }
+  if(!Recognition){
+    $("coachStatus").innerText="Voice input is not supported in this browser. Use Chrome.";
+    return;
+  }
+  stopSpeaking();
+  const before=$("answer").value.trim();
+  mic=new Recognition();
+  mic.lang="en-IN";
+  mic.continuous=true;
+  mic.interimResults=true;
+  mic.onresult=e=>{
+    const said=Array.from(e.results).map(r=>r[0].transcript).join(" ");
+    $("answer").value=(before+" "+said).trim();
+  };
+  mic.onerror=e=>{
+    $("coachStatus").innerText=e.error==="not-allowed" ? "Please allow microphone permission." : "Mic error: "+e.error;
+  };
+  mic.onend=()=>{ mic=null; $("micButton").innerText="🎤 Speak Answer"; };
+  mic.start();
+  $("micButton").innerText="⏹ Stop Speaking";
+}
 
 function resetCoach(){
   session++;
+  stopMic();
+  stopSpeaking();
   history=[];
   $("chat").innerText="";
   $("answer").value="";
@@ -303,6 +352,7 @@ async function askCoach(text){
   history=[...messages,{role:"model",text:data.answer}];
   $("coachStatus").innerText="";
   addBubble(data.answer,false);
+  speak(data.answer);
   $("answerArea").style.display="block";
   return true;
 }
@@ -313,6 +363,8 @@ function startInterview(){
 }
 
 async function sendText(text){
+  stopMic();
+  stopSpeaking();
   addBubble(text,true);
   const ok=await askCoach(text);
   if(!ok) $("chat").querySelector(".me:last-of-type")?.remove();
