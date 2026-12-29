@@ -7,8 +7,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f6ff;color:#18213b}
-header{padding:20px 7%;background:white;display:flex;justify-content:space-between;align-items:center}
+header{padding:20px 7%;background:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
 .logo{font-size:20px;font-weight:bold;color:#5545c5}
 button{background:#6554e8;color:white;border:0;padding:14px 20px;border-radius:9px;cursor:pointer;width:100%;margin-top:12px}
 button:disabled{opacity:.6}
@@ -25,30 +26,61 @@ input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:8
 #message{text-align:center;color:#5144b9;font-size:14px;line-height:1.6;margin-top:15px}
 .features{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px}
 .feature{background:white;padding:20px;border-radius:12px}
+.soon{display:block;font-size:12px;color:#777}
 .coach{max-width:700px;margin:0 auto 30px;text-align:left}
 select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font:inherit}
 .msg{white-space:pre-wrap;background:white;padding:14px;border-radius:12px;margin:10px 0;line-height:1.6}
 .msg.me{background:#e8e5ff}
 #coachStatus{text-align:center;color:#5144b9;margin-top:10px}
+#menuButton{display:none;width:auto;margin:0;padding:8px 14px;font-size:20px}
+#menu{display:flex;gap:20px;flex-wrap:wrap}
+#menu a{color:#18213b;text-decoration:none;cursor:pointer;padding:8px 0}
+#navLogout{display:none}
+#home,#features,#price,#authPanel,#dashboard,.info,.info details{scroll-margin-top:85px}
+.info{max-width:720px;margin:0 auto;padding:30px 18px;line-height:1.7}
+.info h2{text-align:center}
+.info li{margin-bottom:10px}
+.info details{background:white;border-radius:12px;padding:14px 18px;margin:10px 0}
+.info summary{cursor:pointer;font-weight:bold}
+.info a{color:#6554e8}
+footer{background:#18213b;color:white;text-align:center;padding:30px 18px;font-size:14px;line-height:2}
+footer a{color:white;margin:0 8px}
+@media(max-width:700px){
+#menuButton{display:block}
+#menu{display:none;width:100%;flex-direction:column;gap:0;margin-top:12px}
+#menu.open{display:flex}
+#menu a{padding:12px 0;border-top:1px solid #eee}
+}
 </style>
 </head>
 <body>
 
 <header>
 <div class="logo">✦ Interview With Confidence</div>
+<button id="menuButton" aria-label="Menu" onclick="$('menu').classList.toggle('open')">☰</button>
+<nav id="menu" onclick="this.classList.remove('open')">
+<a href="#home">Home</a>
+<a href="#features">Features</a>
+<a href="#price">Price</a>
+<a href="#guide">How to use</a>
+<a href="#faq">FAQ</a>
+<a href="#contact">Contact</a>
+<a href="#authPanel" id="navAccount" onclick="openAccount(event)">Login</a>
+<a href="#home" id="navLogout" onclick="logout()">Logout</a>
+</nav>
 </header>
 
-<section class="hero">
+<section class="hero" id="home">
 <h1>Turn Interview Fear Into <span>Confidence.</span></h1>
 <p>Your Personal AI Interview Coach</p>
-<h2>Launch Offer ₹199</h2>
+<h2 id="price">Launch Offer ₹199</h2>
 </section>
 
-<div class="features">
+<div class="features" id="features">
 <div class="feature">🤖 AI Interview Coach</div>
-<div class="feature">📚 Preparation PDFs</div>
+<div class="feature">📚 Preparation PDFs<span class="soon">Coming soon</span></div>
 <div class="feature">🎯 Mock Interviews</div>
-<div class="feature">📄 ATS Resume Builder</div>
+<div class="feature">📄 ATS Resume Builder<span class="soon">Coming soon</span></div>
 </div>
 
 <div class="panel" id="authPanel">
@@ -89,6 +121,55 @@ select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;borde
 <button style="max-width:200px" onclick="logout()">Logout</button>
 </section>
 
+<section class="info" id="guide">
+<h2>How to use</h2>
+<ol>
+<li><b>Create an account</b> with your name, email and a password (at least 6 characters).</li>
+<li><b>Confirm your email</b> if you get a confirmation link, then log in.</li>
+<li><b>Choose</b> your level, topic and explanation language.</li>
+<li>Tap <b>Start Interview</b>.</li>
+<li>Type your answer, or tap <b>Speak Answer</b> (works best in Chrome). Then tap <b>Send Answer</b>.</li>
+<li>Tap <b>End and Get Report</b> to see your feedback.</li>
+</ol>
+<p>Forgot your password? Open Login and tap <b>Forgot Password?</b></p>
+</section>
+
+<section class="info" id="about">
+<h2>About us</h2>
+<p>Interview With Confidence helps you practise Digital Marketing interviews with an AI coach, in simple English or English with Tamil.</p>
+</section>
+
+<section class="info" id="faq">
+<h2>Common questions</h2>
+<details><summary>I am a fresher. Can I use this?</summary><p>Yes. Choose the Beginner level.</p></details>
+<details><summary>Can I use it on my phone?</summary><p>Yes, it opens in your phone browser.</p></details>
+<details><summary>The mic is not working. What should I do?</summary><p>Use Chrome and allow microphone permission. You can also type your answer.</p></details>
+<details><summary>Will this guarantee me a job?</summary><p>No. It gives you practice and feedback to help you prepare.</p></details>
+</section>
+
+<section class="info" id="contact">
+<h2>Contact</h2>
+<p style="text-align:center">Email: <a href="mailto:interwithcofidence@gmail.com">interwithcofidence@gmail.com</a></p>
+</section>
+
+<section class="info" id="policies">
+<h2>Policies</h2>
+<details><summary>Privacy Policy</summary>
+<p>We collect your name and email to create your account, using Supabase. Your interview answers are sent to an AI service to generate replies. If you use voice input, your browser may send the audio to its speech service. We do not sell your data. To delete your account, contact us.</p></details>
+<details><summary>Terms of Use</summary>
+<p>This service is for interview practice. AI replies can be wrong, so check important facts. We do not guarantee any job or interview result. Do not share your account.</p></details>
+<details><summary>Refund Policy</summary>
+<p>YOUR_REFUND_RULE</p></details>
+</section>
+
+<footer>
+<a href="#guide">How to use</a>
+<a href="#faq">FAQ</a>
+<a href="#contact">Contact</a>
+<a href="#policies">Policies</a>
+<div>© 2026 Interview With Confidence</div>
+</footer>
+
 <script>
 const SUPABASE_URL = "https://mmecziqwhvyimokmaiyl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_mYq-ZNSKdA46ttoXdwiiUw_dMCvgm8n";
@@ -110,9 +191,23 @@ function togglePassword(show){
   $("password").type = $("newPassword").type = show ? "text" : "password";
 }
 
+// Menu text changes after login
+function setMenu(loggedIn){
+  $("navAccount").innerText=loggedIn?"AI Coach":"Login";
+  $("navLogout").style.display=loggedIn?"block":"none";
+}
+
+function openAccount(e){
+  e.preventDefault();
+  const loggedIn=$("dashboard").style.display==="block";
+  if(!loggedIn && mode!=="recovery") showMode("login");
+  $(loggedIn?"dashboard":"authPanel").scrollIntoView();
+}
+
 function showMode(next){
   mode=next;
   const recovery = next==="recovery";
+  setMenu(false);
 
   $("authPanel").style.display="block";
   $("dashboard").style.display="none";
@@ -230,6 +325,7 @@ async function forgotPassword(){
 }
 
 function showDashboard(user){
+  setMenu(true);
   $("authPanel").style.display="none";
   $("dashboard").style.display="block";
   $("welcome").innerText="Welcome, "+(user.user_metadata?.full_name || user.email)+"!";
